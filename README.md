@@ -8,7 +8,7 @@ REST API for client management built with **Java 17**, **Spring Boot 3**, **Lomb
 - `GET /api/v1/clients` - List all registered clients
 - `GET /api/v1/clients/{id}` - Retrieve a client by unique UUID
 - `GET /api/v1/clients/{id}/details` - Retrieve client details including all addresses by UUID
-- `GET /api/v1/clients/email/{email}` (ou `GET /api/v1/clients?email={email}`) - Retrieve a client by unique email address
+- `GET /api/v1/clients/email/{email}` (or `GET /api/v1/clients?email={email}`) - Retrieve a client by unique email address
 - `GET /api/v1/clients/email/{email}/details` - Retrieve client details including all addresses by email address
 - `PUT /api/v1/clients/{id}` - Update an existing client
 - `DELETE /api/v1/clients/{id}` - Delete a client
