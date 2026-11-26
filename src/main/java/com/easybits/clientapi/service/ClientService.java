@@ -68,6 +68,32 @@ public class ClientService {
         return clientMapper.toResponseDTO(client);
     }
 
+    @Transactional(readOnly = true)
+    public ClientResponseDTO findByEmail(String email) {
+        String normalizedEmail = email == null ? "" : email.trim().toLowerCase();
+        log.debug("Fetching client by email={}", LogMaskingUtil.maskEmail(normalizedEmail));
+        Client client = clientRepository.findByEmailIgnoreCase(normalizedEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("Client not found with email: " + email));
+        return clientMapper.toResponseDTO(client);
+    }
+
+    @Transactional(readOnly = true)
+    public ClientResponseDTO findByIdDetails(UUID id) {
+        log.debug("Fetching client details with addresses by id={}", id);
+        Client client = clientRepository.findByIdWithAddresses(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Client not found with ID: " + id));
+        return clientMapper.toDetailResponseDTO(client);
+    }
+
+    @Transactional(readOnly = true)
+    public ClientResponseDTO findByEmailDetails(String email) {
+        String normalizedEmail = email == null ? "" : email.trim().toLowerCase();
+        log.debug("Fetching client details with addresses by email={}", LogMaskingUtil.maskEmail(normalizedEmail));
+        Client client = clientRepository.findByEmailWithAddresses(normalizedEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("Client not found with email: " + email));
+        return clientMapper.toDetailResponseDTO(client);
+    }
+
     @Transactional
     public ClientResponseDTO update(UUID id, ClientRequestDTO request) {
         log.info("Starting client update: id={}", id);

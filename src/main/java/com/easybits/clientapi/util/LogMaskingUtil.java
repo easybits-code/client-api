@@ -34,4 +34,11 @@ public class LogMaskingUtil {
         }
         return "***." + digits.substring(3, 6) + "." + digits.substring(6, 9) + "-**";
     }
+
+    public String maskCep(String cep) {
+        if (cep == null || cep.length() < 4) {
+            return "***";
+        }
+        return cep.substring(0, Math.min(2, cep.length())) + "*****";
+    }
 }

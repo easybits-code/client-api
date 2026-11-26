@@ -39,6 +39,23 @@ Feature: Client Registration and Lifecycle Management
     Then the response status code should be 404
     And the error response should contain message "Client not found with ID:"
 
+  Scenario: Retrieve an existing client by email path
+    Given a client is already registered with name "Diana Prince", tax ID "39053344705", phone "+5521999991111", email "diana@example.com", and hasWhatsapp true
+    When I retrieve the client by email "diana@example.com"
+    Then the response status code should be 200
+    And the response should contain the client name "Diana Prince" and hasWhatsapp true
+
+  Scenario: Retrieve an existing client by email query parameter
+    Given a client is already registered with name "Diana Prince", tax ID "39053344705", phone "+5521999991111", email "diana@example.com", and hasWhatsapp true
+    When I retrieve the client by email query param "diana@example.com"
+    Then the response status code should be 200
+    And the response should contain the client name "Diana Prince" and hasWhatsapp true
+
+  Scenario: Return 404 when querying a client by non-existent email
+    When I retrieve the client by email "nonexistent@example.com"
+    Then the response status code should be 404
+    And the error response should contain message "Client not found with email:"
+
   Scenario: Update an existing client successfully
     Given a client is already registered with name "Evan Wright", tax ID "71428793860", phone "+5531988882222", email "evan@example.com", and hasWhatsapp false
     When I update the registered client with name "Evan Wright Jr", tax ID "71428793860", phone "+5531988883333", email "evan.jr@example.com", and hasWhatsapp true

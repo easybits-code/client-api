@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -77,6 +78,64 @@ public class ClientController {
             @Parameter(description = "Unique client UUID", example = "3fa85f64-5717-4562-b3fc-2c963f66afa6")
             @PathVariable UUID id) {
         return ResponseEntity.ok(clientService.findById(id));
+    }
+
+    @GetMapping("/email/{email:.+}")
+    @Operation(summary = "Find client by email", description = "Retrieves details of a single client by its unique email address.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Client found",
+                    content = @Content(schema = @Schema(implementation = ClientResponseDTO.class))),
+            @ApiResponse(responseCode = "404", description = "Client not found",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
+    })
+    public ResponseEntity<ClientResponseDTO> findByEmail(
+            @Parameter(description = "Unique client email address", example = "john.doe@example.com")
+            @PathVariable String email) {
+        return ResponseEntity.ok(clientService.findByEmail(email));
+    }
+
+    @GetMapping(params = "email")
+    @Operation(summary = "Find client by email query parameter", description = "Retrieves details of a single client by providing email as a query parameter.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Client found",
+                    content = @Content(schema = @Schema(implementation = ClientResponseDTO.class))),
+            @ApiResponse(responseCode = "404", description = "Client not found",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
+    })
+    public ResponseEntity<ClientResponseDTO> findByEmailParam(
+            @Parameter(description = "Unique client email address", example = "john.doe@example.com")
+            @RequestParam String email) {
+        return ResponseEntity.ok(clientService.findByEmail(email));
+    }
+
+    @GetMapping("/{id}/details")
+    @Operation(summary = "Find client details with addresses by UUID", description = "Retrieves full client details including all associated addresses by UUID.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Client found with addresses",
+                    content = @Content(schema = @Schema(implementation = ClientResponseDTO.class))),
+            @ApiResponse(responseCode = "400", description = "Malformed UUID",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "404", description = "Client not found",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
+    })
+    public ResponseEntity<ClientResponseDTO> findByIdDetails(
+            @Parameter(description = "Unique client UUID", example = "3fa85f64-5717-4562-b3fc-2c963f66afa6")
+            @PathVariable UUID id) {
+        return ResponseEntity.ok(clientService.findByIdDetails(id));
+    }
+
+    @GetMapping("/email/{email:.+}/details")
+    @Operation(summary = "Find client details with addresses by email", description = "Retrieves full client details including all associated addresses by email address.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Client found with addresses",
+                    content = @Content(schema = @Schema(implementation = ClientResponseDTO.class))),
+            @ApiResponse(responseCode = "404", description = "Client not found",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
+    })
+    public ResponseEntity<ClientResponseDTO> findByEmailDetails(
+            @Parameter(description = "Unique client email address", example = "john.doe@example.com")
+            @PathVariable String email) {
+        return ResponseEntity.ok(clientService.findByEmailDetails(email));
     }
 
     @PutMapping("/{id}")

@@ -1,5 +1,6 @@
 package com.easybits.clientapi.dto;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -7,6 +8,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Data
@@ -39,4 +41,8 @@ public class ClientResponseDTO {
 
     @Schema(description = "Record last update timestamp")
     private LocalDateTime updatedAt;
+
+    @Schema(description = "List of associated addresses")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private List<AddressResponseDTO> addresses;
 }

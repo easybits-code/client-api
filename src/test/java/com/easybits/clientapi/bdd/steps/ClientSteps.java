@@ -35,14 +35,17 @@ public class ClientSteps {
     @Autowired
     private ObjectMapper objectMapper;
 
-    private MvcResult lastResult;
-    private UUID savedClientId;
+    @Autowired
+    private com.easybits.clientapi.repository.AddressRepository addressRepository;
+
+    @Autowired
+    private TestContext testContext;
 
     @Before
     public void cleanDatabase() {
+        addressRepository.deleteAll();
         clientRepository.deleteAll();
-        savedClientId = null;
-        lastResult = null;
+        testContext.reset();
     }
 
     @Given("the client database is empty")
@@ -67,7 +70,7 @@ public class ClientSteps {
 
         assertEquals(201, result.getResponse().getStatus());
         JsonNode json = objectMapper.readTree(result.getResponse().getContentAsString());
-        savedClientId = UUID.fromString(json.get("id").asText());
+        testContext.setSavedClientId(UUID.fromString(json.get("id").asText()));
     }
 
     @When("I send a request to register a client with name {string}, tax ID {string}, phone {string}, email {string}, and hasWhatsapp {boolean}")
@@ -80,27 +83,45 @@ public class ClientSteps {
                 .hasWhatsapp(hasWhatsapp)
                 .build();
 
-        lastResult = mockMvc.perform(post("/api/v1/clients")
+        MvcResult result = mockMvc.perform(post("/api/v1/clients")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andReturn();
 
-        if (lastResult.getResponse().getStatus() == 201) {
-            JsonNode json = objectMapper.readTree(lastResult.getResponse().getContentAsString());
-            savedClientId = UUID.fromString(json.get("id").asText());
+        testContext.setLastResult(result);
+
+        if (result.getResponse().getStatus() == 201) {
+            JsonNode json = objectMapper.readTree(result.getResponse().getContentAsString());
+            testContext.setSavedClientId(UUID.fromString(json.get("id").asText()));
         }
     }
 
     @When("I retrieve the registered client by its UUID")
     public void iRetrieveTheRegisteredClientByItsUuid() throws Exception {
-        lastResult = mockMvc.perform(get("/api/v1/clients/{id}", savedClientId))
+        MvcResult result = mockMvc.perform(get("/api/v1/clients/{id}", testContext.getSavedClientId()))
                 .andReturn();
+        testContext.setLastResult(result);
     }
 
     @When("I retrieve a client with a non-existent UUID")
     public void iRetrieveAClientWithANonExistentUuid() throws Exception {
-        lastResult = mockMvc.perform(get("/api/v1/clients/{id}", UUID.randomUUID()))
+        MvcResult result = mockMvc.perform(get("/api/v1/clients/{id}", UUID.randomUUID()))
                 .andReturn();
+        testContext.setLastResult(result);
+    }
+
+    @When("I retrieve the client by email {string}")
+    public void iRetrieveTheClientByEmail(String email) throws Exception {
+        MvcResult result = mockMvc.perform(get("/api/v1/clients/email/{email}", email))
+                .andReturn();
+        testContext.setLastResult(result);
+    }
+
+    @When("I retrieve the client by email query param {string}")
+    public void iRetrieveTheClientByEmailQueryParam(String email) throws Exception {
+        MvcResult result = mockMvc.perform(get("/api/v1/clients").param("email", email))
+                .andReturn();
+        testContext.setLastResult(result);
     }
 
     @When("I update the registered client with name {string}, tax ID {string}, phone {string}, email {string}, and hasWhatsapp {boolean}")
@@ -113,26 +134,28 @@ public class ClientSteps {
                 .hasWhatsapp(hasWhatsapp)
                 .build();
 
-        lastResult = mockMvc.perform(put("/api/v1/clients/{id}", savedClientId)
+        MvcResult result = mockMvc.perform(put("/api/v1/clients/{id}", testContext.getSavedClientId())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andReturn();
+        testContext.setLastResult(result);
     }
 
     @When("I delete the registered client by its UUID")
     public void iDeleteTheRegisteredClientByItsUuid() throws Exception {
-        lastResult = mockMvc.perform(delete("/api/v1/clients/{id}", savedClientId))
+        MvcResult result = mockMvc.perform(delete("/api/v1/clients/{id}", testContext.getSavedClientId()))
                 .andReturn();
+        testContext.setLastResult(result);
     }
 
     @Then("the response status code should be {int}")
     public void theResponseStatusCodeShouldBe(int expectedStatus) {
-        assertEquals(expectedStatus, lastResult.getResponse().getStatus());
+        assertEquals(expectedStatus, testContext.getLastResult().getResponse().getStatus());
     }
 
     @And("the response should contain a valid UUID and normalized tax ID {string}")
     public void theResponseShouldContainAValidUuidAndNormalizedTaxId(String expectedTaxId) throws Exception {
-        JsonNode json = objectMapper.readTree(lastResult.getResponse().getContentAsString());
+        JsonNode json = objectMapper.readTree(testContext.getLastResult().getResponse().getContentAsString());
         assertNotNull(json.get("id"));
         UUID parsedUuid = UUID.fromString(json.get("id").asText());
         assertNotNull(parsedUuid);
@@ -141,14 +164,14 @@ public class ClientSteps {
 
     @And("the response should contain the client name {string} and hasWhatsapp {boolean}")
     public void theResponseShouldContainTheClientNameAndHasWhatsapp(String expectedName, Boolean expectedWhatsapp) throws Exception {
-        JsonNode json = objectMapper.readTree(lastResult.getResponse().getContentAsString());
+        JsonNode json = objectMapper.readTree(testContext.getLastResult().getResponse().getContentAsString());
         assertEquals(expectedName, json.get("name").asText());
         assertEquals(expectedWhatsapp, json.get("hasWhatsapp").asBoolean());
     }
 
     @And("the error response should contain message {string}")
     public void theErrorResponseShouldContainMessage(String expectedMessage) throws Exception {
-        String content = lastResult.getResponse().getContentAsString();
+        String content = testContext.getLastResult().getResponse().getContentAsString();
         assertTrue(content.contains(expectedMessage),
                 "Expected error response to contain '" + expectedMessage + "', but got: " + content);
     }
